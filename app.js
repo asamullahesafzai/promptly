@@ -1,4 +1,4 @@
-const promptForm = document.querySelector('#promptForm');
+﻿const promptForm = document.querySelector('#promptForm');
 const categoryInput = document.querySelector('#category');
 const topicInput = document.querySelector('#topic');
 const promptOutput = document.querySelector('#promptOutput');
@@ -20,7 +20,13 @@ function buildPrompt(category, topic) {
 function renderPrompt() {
   const category = categoryInput.value;
   const topic = topicInput.value.trim();
-  if (!topic) return;
+  if (!topic) {
+    currentPrompt = '';
+    outputHeading.textContent = 'Ready when you are.';
+    promptOutput.innerHTML = '<span class="text-[#9aa39c]">Fill in your topic to create a structured prompt.</span>';
+    outputStatus.textContent = 'Structured for better results';
+    return;
+  }
   currentPrompt = buildPrompt(category, topic);
   outputHeading.textContent = `${category} prompt, ready.`;
   promptOutput.textContent = currentPrompt;
@@ -30,14 +36,21 @@ function renderPrompt() {
 
 promptForm.addEventListener('submit', (event) => {
   event.preventDefault();
-  renderPrompt();
-  if (!topicInput.value.trim()) {
+  const topic = topicInput.value.trim();
+  if (!topic) {
     topicInput.focus();
     formHint.textContent = 'Add a main topic to generate your prompt.';
+    renderPrompt();
+    return;
   }
+  renderPrompt();
 });
 
 topicInput.addEventListener('input', () => {
+  renderPrompt();
+});
+
+categoryInput.addEventListener('change', () => {
   if (topicInput.value.trim()) renderPrompt();
 });
 
@@ -49,11 +62,11 @@ copyButton.addEventListener('click', async () => {
   }
   try {
     await navigator.clipboard.writeText(currentPrompt);
-    copyButton.innerHTML = '✓ <span>Copied</span>';
+    copyButton.innerHTML = '&#10003; <span>Copied</span>';
     copyButton.classList.add('copied');
     formHint.textContent = 'Copied to your clipboard.';
     setTimeout(() => {
-      copyButton.innerHTML = '⧉ <span>Copy</span>';
+      copyButton.innerHTML = '&#128203; <span>Copy</span>';
       copyButton.classList.remove('copied');
     }, 2200);
   } catch {
